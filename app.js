@@ -1,4 +1,5 @@
-/* Backpacking Route – plan an overland route through Thailand, Laos, Cambodia and Vietnam.
+/* Backpacking Route – plan a backpacking route through Southeast Asia and Japan:
+   Thailand, Laos, Cambodia, Vietnam, Malaysia, Singapore, Indonesia, the Philippines and Japan.
    Everything runs in the browser; your route is stored only on this device. */
 (function () {
   'use strict';
@@ -11,7 +12,8 @@
   // ---------------------------------------------------------------------------
 
   // Daily cost per person in EUR from the cost sheet (incl. inflation to departure, 1 EUR = 1.16 USD).
-  // Places: [name, tags, priority 1-3, minimum nights, lat, lng, island, price factor vs the country average]
+  // Places: [name, tags, priority 1-3, minimum nights, lat, lng, island, price factor vs the country average,
+  //          island group: in island countries, a trip between groups is a flight (or a ferry when close)]
   const META = {
     th: {
       name: 'Thailand', code: 'TH', color: '#0F766E', ink: '#FFFFFF', bar: '#2BB3A3', dot: '#0F766E',
@@ -100,46 +102,180 @@
         ['Mekong Delta', ['nature'], 1, 1, 10.03, 105.78, false, 0.85],
         ['Phu Quoc', ['nature'], 1, 1, 10.23, 103.96, true, 1.3]
       ]
+    },
+    my: {
+      name: 'Malaysia', code: 'MY', color: '#1D4ED8', ink: '#FFFFFF', bar: '#5B8DEF', dot: '#1D4ED8',
+      sub: 'Kuala Lumpur, Penang, the islands, Borneo', hub: { lat: 3.15, lng: 101.69 },
+      rates: { backpack: 34.66, mid: 82.32, luxury: 173.31 },
+      pool: [
+        ['Kuala Lumpur', ['city', 'party'], 3, 1, 3.15, 101.69, false, 1.1, 'pen'],
+        ['Melaka', ['city'], 2, 1, 2.20, 102.25, false, 0.95, 'pen'],
+        ['Cameron Highlands', ['nature'], 2, 1, 4.47, 101.38, false, 0.9, 'pen'],
+        ['Ipoh', ['city'], 1, 1, 4.60, 101.09, false, 0.85, 'pen'],
+        ['Penang', ['city', 'party'], 3, 1, 5.41, 100.33, false, 0.95, 'pen'],
+        ['Langkawi', ['nature', 'party'], 2, 1, 6.29, 99.73, true, 1.15, 'pen'],
+        ['Perhentian Islands', ['nature', 'party'], 2, 1, 5.91, 102.74, true, 1.2, 'pen'],
+        ['Taman Negara', ['nature'], 2, 2, 4.38, 102.40, false, 1.0, 'pen'],
+        ['Tioman', ['nature'], 1, 1, 2.81, 104.16, true, 1.15, 'pen'],
+        ['Johor Bahru', ['city'], 1, 1, 1.46, 103.76, false, 0.9, 'pen'],
+        ['Kota Kinabalu', ['city', 'nature'], 2, 1, 5.98, 116.07, false, 1.0, 'borneo'],
+        ['Mount Kinabalu', ['nature'], 2, 2, 6.01, 116.54, false, 1.3, 'borneo'],
+        ['Semporna', ['nature', 'party'], 2, 2, 4.48, 118.61, false, 1.2, 'borneo'],
+        ['Sepilok', ['nature'], 1, 1, 5.87, 117.95, false, 1.0, 'borneo'],
+        ['Kuching', ['city', 'nature'], 2, 1, 1.55, 110.35, false, 0.95, 'borneo'],
+        ['Bako', ['nature'], 1, 1, 1.72, 110.47, false, 0.95, 'borneo']
+      ]
+    },
+    sg: {
+      name: 'Singapore', code: 'SG', color: '#E11D48', ink: '#FFFFFF', bar: '#FB7185', dot: '#E11D48',
+      sub: 'City, hawker food, Sentosa', hub: { lat: 1.29, lng: 103.85 },
+      rates: { backpack: 93.7, mid: 190.86, luxury: 347.02 },
+      pool: [
+        ['Singapore', ['city', 'party'], 3, 1, 1.29, 103.85, false, 1.0, 'sg'],
+        ['Sentosa', ['party', 'nature'], 1, 1, 1.25, 103.83, false, 1.25, 'sg']
+      ]
+    },
+    id: {
+      name: 'Indonesia', code: 'ID', color: '#C2410C', ink: '#FFFFFF', bar: '#FB923C', dot: '#C2410C',
+      sub: 'Bali, Gili, Java\'s volcanoes, Komodo', hub: { lat: -8.65, lng: 115.22 },
+      rates: { backpack: 28.71, mid: 62.65, luxury: 174.02 },
+      pool: [
+        ['Ubud', ['nature', 'city'], 3, 1, -8.51, 115.26, false, 1.0, 'jb'],
+        ['Canggu', ['party', 'nature'], 3, 1, -8.65, 115.13, false, 1.15, 'jb'],
+        ['Uluwatu', ['nature', 'party'], 2, 1, -8.83, 115.09, false, 1.15, 'jb'],
+        ['Nusa Penida', ['nature'], 2, 1, -8.73, 115.54, true, 1.1, 'jb'],
+        ['Amed', ['nature'], 1, 1, -8.34, 115.65, false, 0.95, 'jb'],
+        ['Gili Islands', ['party', 'nature'], 3, 1, -8.35, 116.04, true, 1.15, 'jb'],
+        ['Lombok', ['nature'], 1, 1, -8.89, 116.28, true, 0.9, 'jb'],
+        ['Mount Rinjani', ['nature'], 1, 3, -8.31, 116.40, true, 1.1, 'jb'],
+        ['Yogyakarta', ['city', 'nature'], 3, 2, -7.80, 110.36, false, 0.85, 'jb'],
+        ['Mount Bromo', ['nature'], 2, 1, -7.94, 112.95, false, 0.9, 'jb'],
+        ['Ijen', ['nature'], 1, 1, -8.06, 114.24, false, 0.9, 'jb'],
+        ['Jakarta', ['city', 'party'], 1, 1, -6.20, 106.85, false, 1.05, 'jb'],
+        ['Labuan Bajo', ['nature'], 2, 2, -8.50, 119.88, false, 1.25, 'flores'],
+        ['Lake Toba', ['nature'], 1, 2, 2.67, 98.86, false, 0.8, 'sumatra'],
+        ['Bukit Lawang', ['nature'], 1, 2, 3.55, 98.12, false, 0.85, 'sumatra']
+      ]
+    },
+    ph: {
+      name: 'Philippines', long: 'the Philippines', code: 'PH', color: '#6D28D9', ink: '#FFFFFF', bar: '#A78BFA', dot: '#6D28D9',
+      sub: 'Palawan, Cebu, Bohol, Siargao', hub: { lat: 14.58, lng: 120.98 },
+      rates: { backpack: 29.96, mid: 74.9, luxury: 176.23 },
+      pool: [
+        ['Manila', ['city', 'party'], 2, 1, 14.58, 120.98, false, 1.1, 'luzon'],
+        ['Banaue', ['nature'], 1, 2, 16.92, 121.06, false, 0.85, 'luzon'],
+        ['Sagada', ['nature'], 1, 2, 17.08, 120.90, false, 0.85, 'luzon'],
+        ['El Nido', ['nature', 'party'], 3, 2, 11.18, 119.39, false, 1.25, 'palawan'],
+        ['Coron', ['nature'], 3, 2, 12.00, 120.20, true, 1.2, 'palawan'],
+        ['Port Barton', ['nature'], 2, 1, 10.41, 119.15, false, 0.95, 'palawan'],
+        ['Puerto Princesa', ['city', 'nature'], 1, 1, 9.74, 118.74, false, 1.0, 'palawan'],
+        ['Cebu City', ['city', 'party'], 2, 1, 10.31, 123.89, false, 1.0, 'visayas'],
+        ['Moalboal', ['nature', 'party'], 2, 1, 9.95, 123.40, false, 0.95, 'visayas'],
+        ['Bohol', ['nature'], 2, 2, 9.55, 123.78, true, 1.0, 'visayas'],
+        ['Siquijor', ['nature'], 2, 2, 9.20, 123.51, true, 0.95, 'visayas'],
+        ['Dumaguete', ['city'], 1, 1, 9.31, 123.31, true, 0.9, 'visayas'],
+        ['Siargao', ['nature', 'party'], 3, 3, 9.85, 126.05, false, 1.2, 'siargao'],
+        ['Boracay', ['party', 'nature'], 2, 2, 11.97, 121.92, true, 1.35, 'boracay']
+      ]
+    },
+    jp: {
+      name: 'Japan', code: 'JP', color: '#475569', ink: '#FFFFFF', bar: '#94A3B8', dot: '#475569',
+      sub: 'Tokyo, Kyoto, Osaka, Mount Fuji', hub: { lat: 35.68, lng: 139.69 },
+      rates: { backpack: 83.26, mid: 173.46, luxury: 346.92 },
+      pool: [
+        ['Tokyo', ['city', 'party'], 3, 2, 35.68, 139.69, false, 1.1, 'main'],
+        ['Hakone', ['nature'], 2, 1, 35.23, 139.11, false, 1.2, 'main'],
+        ['Kawaguchiko (Mount Fuji)', ['nature'], 2, 1, 35.50, 138.76, false, 1.0, 'main'],
+        ['Nikko', ['nature', 'city'], 1, 1, 36.75, 139.60, false, 0.95, 'main'],
+        ['Matsumoto', ['city', 'nature'], 1, 1, 36.24, 137.97, false, 0.9, 'main'],
+        ['Takayama', ['city', 'nature'], 2, 1, 36.15, 137.25, false, 0.9, 'main'],
+        ['Kanazawa', ['city'], 1, 1, 36.56, 136.65, false, 0.9, 'main'],
+        ['Kyoto', ['city', 'nature'], 3, 2, 35.01, 135.77, false, 1.05, 'main'],
+        ['Nara', ['city', 'nature'], 1, 1, 34.69, 135.80, false, 0.9, 'main'],
+        ['Osaka', ['city', 'party'], 3, 1, 34.69, 135.50, false, 0.95, 'main'],
+        ['Naoshima', ['nature'], 1, 1, 34.46, 133.99, true, 1.1, 'main'],
+        ['Hiroshima', ['city'], 2, 1, 34.39, 132.46, false, 0.9, 'main'],
+        ['Fukuoka', ['city', 'party'], 1, 1, 33.59, 130.40, false, 0.9, 'main'],
+        ['Sapporo', ['city', 'nature'], 1, 2, 43.06, 141.35, false, 0.95, 'hokkaido'],
+        ['Okinawa', ['nature', 'party'], 1, 2, 26.21, 127.68, false, 1.0, 'okinawa']
+      ]
     }
   };
-  // Airports with flights between the four countries, used when you arrive or leave by plane
+  // Airports with flights between the countries, used when you arrive or leave by plane
   const AIRPORTS = {
     th: [{ name: 'Bangkok', lat: 13.69, lng: 100.75 }, { name: 'Chiang Mai', lat: 18.77, lng: 98.96 }, { name: 'Phuket', lat: 8.11, lng: 98.31 }, { name: 'Krabi', lat: 8.10, lng: 98.98 }, { name: 'Koh Samui', lat: 9.55, lng: 100.06 }],
     la: [{ name: 'Vientiane', lat: 17.99, lng: 102.56 }, { name: 'Luang Prabang', lat: 19.90, lng: 102.16 }, { name: 'Pakse', lat: 15.13, lng: 105.78 }],
     kh: [{ name: 'Phnom Penh', lat: 11.35, lng: 104.85 }, { name: 'Siem Reap', lat: 13.37, lng: 104.22 }],
-    vn: [{ name: 'Hanoi', lat: 21.22, lng: 105.81 }, { name: 'Da Nang', lat: 16.04, lng: 108.20 }, { name: 'Ho Chi Minh City', lat: 10.82, lng: 106.66 }, { name: 'Phu Quoc', lat: 10.17, lng: 103.99 }]
+    vn: [{ name: 'Hanoi', lat: 21.22, lng: 105.81 }, { name: 'Da Nang', lat: 16.04, lng: 108.20 }, { name: 'Ho Chi Minh City', lat: 10.82, lng: 106.66 }, { name: 'Phu Quoc', lat: 10.17, lng: 103.99 }],
+    // In the island countries: the island group of each airport, and intl: false for domestic-only airports
+    my: [{ name: 'Kuala Lumpur', lat: 2.74, lng: 101.70, group: 'pen' }, { name: 'Penang', lat: 5.30, lng: 100.28, group: 'pen' }, { name: 'Langkawi', lat: 6.33, lng: 99.73, group: 'pen' }, { name: 'Kota Bharu', lat: 6.17, lng: 102.29, group: 'pen', intl: false }, { name: 'Kota Kinabalu', lat: 5.94, lng: 116.05, group: 'borneo' }, { name: 'Kuching', lat: 1.48, lng: 110.35, group: 'borneo' }, { name: 'Tawau', lat: 4.32, lng: 118.13, group: 'borneo', intl: false }],
+    sg: [{ name: 'Singapore', lat: 1.36, lng: 103.99, group: 'sg' }],
+    id: [{ name: 'Bali', lat: -8.75, lng: 115.17, group: 'jb' }, { name: 'Jakarta', lat: -6.13, lng: 106.66, group: 'jb' }, { name: 'Yogyakarta', lat: -7.90, lng: 110.06, group: 'jb' }, { name: 'Surabaya', lat: -7.38, lng: 112.79, group: 'jb' }, { name: 'Lombok', lat: -8.76, lng: 116.28, group: 'jb' }, { name: 'Labuan Bajo', lat: -8.49, lng: 119.89, group: 'flores', intl: false }, { name: 'Medan', lat: 3.64, lng: 98.88, group: 'sumatra' }],
+    ph: [{ name: 'Manila', lat: 14.51, lng: 121.02, group: 'luzon' }, { name: 'Cebu', lat: 10.31, lng: 123.98, group: 'visayas' }, { name: 'Puerto Princesa', lat: 9.74, lng: 118.76, group: 'palawan', intl: false }, { name: 'El Nido', lat: 11.20, lng: 119.42, group: 'palawan', intl: false }, { name: 'Coron', lat: 12.12, lng: 120.10, group: 'palawan', intl: false }, { name: 'Siargao', lat: 9.86, lng: 126.01, group: 'siargao', intl: false }, { name: 'Boracay', lat: 11.92, lng: 121.95, group: 'boracay', intl: false }, { name: 'Bohol', lat: 9.57, lng: 123.77, group: 'visayas', intl: false }, { name: 'Dumaguete', lat: 9.33, lng: 123.30, group: 'visayas', intl: false }],
+    jp: [{ name: 'Tokyo', lat: 35.55, lng: 139.78, group: 'main' }, { name: 'Osaka', lat: 34.43, lng: 135.23, group: 'main' }, { name: 'Nagoya', lat: 34.86, lng: 136.81, group: 'main' }, { name: 'Hiroshima', lat: 34.44, lng: 132.92, group: 'main' }, { name: 'Fukuoka', lat: 33.59, lng: 130.45, group: 'main' }, { name: 'Sapporo', lat: 42.78, lng: 141.69, group: 'hokkaido' }, { name: 'Okinawa', lat: 26.20, lng: 127.65, group: 'okinawa' }]
   };
+  // Airports with flights to other countries
+  const intlAirports = (cid) => AIRPORTS[cid].filter((a) => a.intl !== false);
   // The places most people go to. They always count a little, and a lot when you only have a few days.
   const MUST_SEE = {
     th: { 'Bangkok': 2, 'Chiang Mai': 1 },
     la: { 'Luang Prabang': 2, 'Vang Vieng': 1, '4000 Islands': 1 },
     kh: { 'Siem Reap': 2, 'Phnom Penh': 1 },
-    vn: { 'Hanoi': 2, 'Hoi An': 2, 'Ho Chi Minh City': 1, 'Ha Long Bay': 1 }
+    vn: { 'Hanoi': 2, 'Hoi An': 2, 'Ho Chi Minh City': 1, 'Ha Long Bay': 1 },
+    my: { 'Kuala Lumpur': 2, 'Penang': 2, 'Langkawi': 1, 'Perhentian Islands': 1, 'Cameron Highlands': 1 },
+    sg: { 'Singapore': 2 },
+    id: { 'Ubud': 2, 'Gili Islands': 1, 'Canggu': 1, 'Yogyakarta': 1, 'Nusa Penida': 1 },
+    ph: { 'El Nido': 2, 'Coron': 1, 'Siargao': 1, 'Bohol': 1 },
+    jp: { 'Tokyo': 2, 'Kyoto': 2, 'Osaka': 1 }
   };
 
   // Where you land when you fly in from home
-  const ARRIVAL = { th: ['Bangkok'], la: ['Vientiane', 'Luang Prabang'], kh: ['Phnom Penh', 'Siem Reap'], vn: ['Hanoi', 'Ho Chi Minh City'] };
+  const ARRIVAL = { th: ['Bangkok'], la: ['Vientiane', 'Luang Prabang'], kh: ['Phnom Penh', 'Siem Reap'], vn: ['Hanoi', 'Ho Chi Minh City'],
+    my: ['Kuala Lumpur'], sg: ['Singapore'], id: ['Bali', 'Jakarta'], ph: ['Manila', 'Cebu'], jp: ['Tokyo', 'Osaka'] };
   function nearestAirport(cid, pt) {
-    if (!pt) return AIRPORTS[cid][0];
-    return AIRPORTS[cid].reduce((a, b) => (km(b, pt) < km(a, pt) ? b : a));
+    const list = intlAirports(cid);
+    if (!pt) return list[0];
+    return list.reduce((a, b) => (km(b, pt) < km(a, pt) ? b : a));
   }
 
   // Getting around. Buses cost about $2 per hour of travel plus a small base; a ferry adds about $12.
   // Mid-range and luxury mean better buses, private transfers or domestic flights.
   const USD_PER_EUR = 1.16;
   const TRANSPORT_MULT = { backpack: 1, mid: 1.6, luxury: 3.5 };
-  // Average bus speed on the road in km/h: Thai highways are quick, mountain roads in Laos and Vietnam slow
-  const SPEED = { th: 60, la: 45, kh: 45, vn: 45 };
-  // One-way regional flight, per person, in EUR: [low, high]
+  // Getting around inside a country: road speed in km/h (Thai highways are quick, mountain roads in Laos and
+  // Vietnam slow), price per hour of travel in USD, ferry surcharge in USD, what you mostly travel by, and in
+  // island countries from how many km a trip becomes a domestic flight
+  const TRANSPORT = {
+    th: { speed: 60, perHour: 2.2, ferry: 12, mode: 'Bus' },
+    la: { speed: 45, perHour: 2.2, ferry: 12, mode: 'Bus' },
+    kh: { speed: 45, perHour: 2.2, ferry: 12, mode: 'Bus' },
+    vn: { speed: 45, perHour: 2.2, ferry: 12, mode: 'Bus' },
+    my: { speed: 65, perHour: 2.2, ferry: 15, mode: 'Bus', flyOver: 600 },
+    sg: { speed: 60, perHour: 2.2, ferry: 12, mode: 'Bus' },
+    id: { speed: 45, perHour: 2.2, ferry: 25, mode: 'Bus', flyOver: 600 },
+    ph: { speed: 40, perHour: 2.5, ferry: 15, mode: 'Bus', flyOver: 400 },
+    // Japan: mostly trains, priced per km (about $0.16 a km, like a mix of shinkansen and local trains)
+    jp: { speed: 130, perKm: 0.16, ferry: 15, mode: 'Train', flyOver: 700 }
+  };
+  // One-way flight, per person, in EUR: [low, high]. Regional, long regional (over 2,500 km) and domestic.
   const FLIGHT = { backpack: [40, 110], mid: [60, 140], luxury: [100, 220] };
+  const FLIGHT_LONG = { backpack: [110, 260], mid: [160, 340], luxury: [300, 650] };
+  const DOMESTIC = { backpack: [30, 90], mid: [50, 120], luxury: [90, 200] };
+  function flightPrice(style, a, b) { return a && b && km(a, b) > 2500 ? FLIGHT_LONG[style] : FLIGHT[style]; }
+  // A flight counts as this much travel (km) when the app weighs it against going overland
+  const FLIGHT_EFFORT_KM = 350;
+  const FLY_PENALTY_KM = 500;
 
   // Most extra km (straight line) a place may add to the route per night you stay there
   const DETOUR_PER_NIGHT = 180;
   // How many km of travel one point of 'how good is this place' is worth when choosing border crossings
   const KM_PER_POINT = 60;
 
-  // Classic overland loop while the Thailand–Cambodia land border is closed
-  const COUNTRY_ORDER = ['th', 'la', 'kh', 'vn'];
+  // All countries, and a value per country (fresh for each, so lists are never shared)
+  const CIDS = Object.keys(META);
+  const byCountry = (v) => CIDS.reduce((o, c) => { o[c] = typeof v === 'function' ? v(c) : v; return o; }, {});
+  // Preferred order when two routes are equally good: the classic overland loop first
+  const COUNTRY_ORDER = ['th', 'la', 'kh', 'vn', 'my', 'sg', 'id', 'ph', 'jp'];
   const TAG_LABEL = { nature: 'Nature', city: 'City', party: 'Party' };
   const STYLE_LABEL = { backpack: 'Backpack', mid: 'Mid-range', luxury: 'Luxury' };
 
@@ -158,7 +294,11 @@
     { pair: ['la', 'vn'], names: { la: 'Sop Hun', vn: 'Tay Trang' }, lat: 21.30, lng: 102.99, note: 'Mountain crossing near Dien Bien Phu', open: true },
     { pair: ['la', 'vn'], names: { la: 'Nong Haet', vn: 'Nam Can' }, lat: 19.38, lng: 104.15, note: 'Mountain crossing east of Phonsavan', open: true },
     { pair: ['la', 'vn'], names: { la: 'Nam Phao', vn: 'Cau Treo' }, lat: 18.40, lng: 105.13, note: 'Main crossing on the Vientiane – Vinh road', open: true },
-    { pair: ['la', 'vn'], names: { la: 'Dansavanh', vn: 'Lao Bao' }, lat: 16.62, lng: 106.59, note: 'Central crossing on the road to Hue', open: true }
+    { pair: ['la', 'vn'], names: { la: 'Dansavanh', vn: 'Lao Bao' }, lat: 16.62, lng: 106.59, note: 'Central crossing on the road to Hue', open: true },
+    { pair: ['th', 'my'], names: { th: 'Sadao', my: 'Bukit Kayu Hitam' }, lat: 6.52, lng: 100.42, note: 'New road crossing (opened July 2026, 05:00–23:00), buses and minivans from Hat Yai to Penang. Check travel advice for Thailand\'s far south', open: true },
+    { pair: ['th', 'my'], names: { th: 'Padang Besar', my: 'Padang Besar' }, lat: 6.66, lng: 100.32, note: 'Train crossing from Hat Yai into Malaysia', open: true },
+    { pair: ['th', 'my'], names: { th: 'Satun', my: 'Langkawi' }, lat: 6.55, lng: 99.95, note: 'Daily ferry from Satun to Kuah on Langkawi, about 1.5 hours', open: true, ferry: true },
+    { pair: ['my', 'sg'], names: { my: 'Johor Bahru', sg: 'Woodlands' }, lat: 1.45, lng: 103.77, note: 'Bus over the Causeway from Johor Bahru, slow at rush hour. The new RTS Link train is due around the end of 2026', open: true }
   ];
 
   // ---------------------------------------------------------------------------
@@ -185,17 +325,47 @@
     if ((inBox(a, KH_NORTHWEST) && inBox(b, KH_COAST)) || (inBox(b, KH_NORTHWEST) && inBox(a, KH_COAST))) return km(a, PHNOM_PENH) + km(PHNOM_PENH, b);
     return km(a, b);
   }
+  // A country's name inside a sentence: 'the Philippines'
+  function inName(cid) { return META[cid].long || META[cid].name; }
   function poolEntry(cid, name) { return META[cid].pool.find((p) => p[0] === name); }
   function toStop(p, nights, score) {
-    return { place: p[0], tags: p[1], score: score, nights: nights, lat: p[4], lng: p[5], island: p[6], factor: p[7] || 1 };
+    return { place: p[0], tags: p[1], score: score, nights: nights, lat: p[4], lng: p[5], island: p[6], factor: p[7] || 1, group: p[8] || null };
   }
-  // A ground trip from a to b, optionally via a border crossing
-  function hop(a, b, style, via, speed) {
+  // Is the trip from a to b a domestic flight? Only in island countries: between island groups, or very far
+  function flightHop(a, b, tp, d) {
+    if (!tp || !tp.flyOver) return false;
+    if (d == null) d = dist(a, b);
+    if (a.group && b.group && a.group !== b.group) return d > 120;
+    return d > tp.flyOver;
+  }
+  // How hard a trip is, in km: a flight counts as a fixed effort however far it goes
+  function effort(a, b, tp) {
+    const d = dist(a, b);
+    return flightHop(a, b, tp, d) ? FLIGHT_EFFORT_KM + 0.1 * d : d;
+  }
+  // The two countries' ways of getting around, mixed, for the trip across a border
+  function mixTransport(c1, c2) {
+    const a = TRANSPORT[c1], b = TRANSPORT[c2];
+    return { speed: (a.speed + b.speed) / 2, perHour: ((a.perHour || 2.2) + (b.perHour || 2.2)) / 2, ferry: (a.ferry + b.ferry) / 2, mode: 'Bus' };
+  }
+  // A trip from a to b, optionally via a border crossing. tp: how you get around (TRANSPORT)
+  function hop(a, b, style, via, tp) {
+    tp = tp || TRANSPORT.la;
     const d = via ? dist(a, via) + dist(via, b) : dist(a, b);
-    const ferry = !!((a.island || b.island) && a.place !== b.place);
-    const hrs = Math.max(1, Math.round(d * 1.3 / (speed || 45) + (ferry ? 1.5 : 0) + (via ? 1.5 : 0)));
-    const usd = (2 + 2.2 * hrs + (ferry ? 12 : 0)) * TRANSPORT_MULT[style];
-    return { hrs: hrs, eur: usd / USD_PER_EUR, ferry: ferry };
+    if (!via && flightHop(a, b, tp, d)) {
+      const f = DOMESTIC[style];
+      return { hrs: 4, eur: (f[0] + f[1]) / 2, ferry: false, fly: true, low: f[0], high: f[1] };
+    }
+    const ferry = !!((a.island || b.island) && a.place !== b.place) || !!(!via && a.group && b.group && a.group !== b.group) || !!(via && via.ferry);
+    const hrs = Math.max(1, Math.round(d * 1.3 / tp.speed + (ferry ? 1.5 : 0) + (via ? 1.5 : 0)));
+    const usd = ((tp.perKm ? 2 + tp.perKm * d * 1.3 : 2 + tp.perHour * hrs) + (ferry ? tp.ferry : 0)) * TRANSPORT_MULT[style];
+    return { hrs: hrs, eur: usd / USD_PER_EUR, ferry: ferry, fly: false };
+  }
+  // 'Bus ≈ 3 hrs · €7', 'Ferry + bus ≈ …', 'Train ≈ …' or 'Flight ≈ €30–90'
+  function hopText(h, cid) {
+    if (h.fly) return 'Flight ≈ €' + h.low + '–' + h.high;
+    const mode = (TRANSPORT[cid] || TRANSPORT.la).mode;
+    return (h.ferry ? 'Ferry + ' + mode.toLowerCase() : mode) + ' ≈ ' + h.hrs + (h.hrs === 1 ? ' hr' : ' hrs') + ' · ' + eur(h.eur);
   }
   function announce(text) { const el = $('#announce'); if (el) { el.textContent = ''; setTimeout(() => { el.textContent = text; }, 30); } }
 
@@ -207,6 +377,7 @@
     up: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"></path></svg>',
     down: '<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"></path></svg>',
     x: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>',
+    xSmall: '<svg aria-hidden="true" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"></path></svg>',
     search: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#5B6478" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg>',
     share: '<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path></svg>',
     border: '<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#FFC93C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="13" rx="3"></rect><path d="M4 11h16M8 21l1.5-4M16 21l-1.5-4"></path></svg>',
@@ -250,12 +421,13 @@
   }
 
   // Order stops as a short path from start to end (nearest neighbour, then 2-opt)
-  function orderStops(list, start, end) {
+  function orderStops(list, start, end, tp) {
     if (list.length < 2) return list;
-    const d = (p, q) => (p && q ? dist(p, q) : 0);
+    const e = (p, q) => effort(p, q, tp);
+    const d = (p, q) => (p && q ? e(p, q) : 0);
     const cost = (seq) => {
       let t = d(start, seq[0]) + d(seq[seq.length - 1], end);
-      for (let i = 0; i < seq.length - 1; i++) t += dist(seq[i], seq[i + 1]);
+      for (let i = 0; i < seq.length - 1; i++) t += e(seq[i], seq[i + 1]);
       return t;
     };
     const rest = list.slice();
@@ -263,13 +435,13 @@
     let cur = start;
     if (!cur) {
       let fi = 0;
-      if (end) rest.forEach((x, i) => { if (dist(x, end) > dist(rest[fi], end)) fi = i; });
+      if (end) rest.forEach((x, i) => { if (e(x, end) > e(rest[fi], end)) fi = i; });
       cur = rest[fi];
       seq.push(rest.splice(fi, 1)[0]);
     }
     while (rest.length) {
       let bi = 0;
-      rest.forEach((x, i) => { if (dist(cur, x) < dist(cur, rest[bi])) bi = i; });
+      rest.forEach((x, i) => { if (e(cur, x) < e(cur, rest[bi])) bi = i; });
       cur = rest[bi];
       seq.push(rest.splice(bi, 1)[0]);
     }
@@ -287,10 +459,10 @@
     return seq;
   }
 
-  function pathCost(seq, start, end) {
+  function pathCost(seq, start, end, tp) {
     if (!seq.length) return 0;
-    let t = (start ? dist(start, seq[0]) : 0) + (end ? dist(seq[seq.length - 1], end) : 0);
-    for (let i = 0; i < seq.length - 1; i++) t += dist(seq[i], seq[i + 1]);
+    let t = (start ? effort(start, seq[0], tp) : 0) + (end ? effort(seq[seq.length - 1], end, tp) : 0);
+    for (let i = 0; i < seq.length - 1; i++) t += effort(seq[i], seq[i + 1], tp);
     return t;
   }
 
@@ -298,14 +470,15 @@
   // entry: a crossing point, 'fly' (pick the airport that fits best) or 'arrive' (first country: a big international airport)
   // exit: a crossing point, 'fly' or null (free)
   function arrangeFull(cid, list, entry, exit) {
-    const starts = entry === 'arrive' ? AIRPORTS[cid].filter((a) => ARRIVAL[cid].indexOf(a.name) >= 0) : (entry === 'fly' ? AIRPORTS[cid] : [entry || null]);
-    const ends = exit === 'fly' ? AIRPORTS[cid] : [exit || null];
+    const starts = entry === 'arrive' ? AIRPORTS[cid].filter((a) => ARRIVAL[cid].indexOf(a.name) >= 0) : (entry === 'fly' ? intlAirports(cid) : [entry || null]);
+    const ends = exit === 'fly' ? intlAirports(cid) : [exit || null];
+    const tp = TRANSPORT[cid];
     let best = null;
     starts.forEach((a) => ends.forEach((b) => {
       // Land at an airport in a city you stay in: you start there
       const first = a && a.name && typeof entry === 'string' ? list.find((x) => x.place === a.name) : null;
-      const seq = list.length < 2 ? list.slice() : (first ? [first].concat(orderStops(list.filter((x) => x !== first), first, b)) : orderStops(list, a, b));
-      const c = pathCost(seq, a, b);
+      const seq = list.length < 2 ? list.slice() : (first ? [first].concat(orderStops(list.filter((x) => x !== first), first, b, tp)) : orderStops(list, a, b, tp));
+      const c = pathCost(seq, a, b, tp);
       if (!best || c < best.c) best = { seq: seq, c: c, a: a, b: b };
     }));
     return best;
@@ -385,20 +558,40 @@
     return chosen.map((c) => toStop(c.p, c.nights, Math.max(1, Math.round(c.score))));
   }
 
+  // Order of the countries: as much overland as possible, and short flights where you must fly.
+  // Equally good orders: the one closest to COUNTRY_ORDER wins.
+  function linkedByLand(a, b) { return CROSSINGS.some((c) => c.open && c.pair.indexOf(a) >= 0 && c.pair.indexOf(b) >= 0); }
+  function orderCountries(cids) {
+    const list = cids.slice().sort((a, b) => COUNTRY_ORDER.indexOf(a) - COUNTRY_ORDER.indexOf(b));
+    if (list.length < 3) return list;
+    const step = {};
+    list.forEach((a) => list.forEach((b) => { step[a + b] = linkedByLand(a, b) ? 100 : 1500 + km(META[a].hub, META[b].hub); }));
+    let best = null, bestCost = Infinity;
+    const walk = (seq, cost) => {
+      if (cost > bestCost - 0.001) return;
+      if (seq.length === list.length) { best = seq; bestCost = cost; return; }
+      list.forEach((c) => { if (seq.indexOf(c) < 0) walk(seq.concat([c]), cost + (seq.length ? step[seq[seq.length - 1] + c] : 0)); });
+    };
+    walk([], 0);
+    return best;
+  }
+
   function buildRoute(s) {
-    const order = COUNTRY_ORDER.filter((c) => s.days[c] > 0);
-    const stops = { th: [], kh: [], la: [], vn: [] };
+    const order = orderCountries(CIDS.filter((c) => s.days[c] > 0));
+    const stops = byCountry(() => []);
     const arrivalPts = (cid) => AIRPORTS[cid].filter((a) => ARRIVAL[cid].indexOf(a.name) >= 0);
     const pts = (x, cid) => (x === 'arrive' ? arrivalPts(cid) : (x && typeof x === 'object' ? [x] : []));
     // Every way to cross between the countries: the open land crossings, or a flight when there are none
     const options = order.slice(0, -1).map((cid, i) => {
       const next = order[i + 1];
       const open = CROSSINGS.filter((c) => c.open && c.pair.indexOf(cid) >= 0 && c.pair.indexOf(next) >= 0);
-      return open.length ? open : ['fly'];
+      // In island countries flying can beat the land border, e.g. to Malaysian Borneo
+      const flyToo = TRANSPORT[cid].flyOver || TRANSPORT[next].flyOver;
+      return open.length ? (flyToo ? open.concat(['fly']) : open) : ['fly'];
     });
     let combos = [[]];
     options.forEach((opts) => { combos = [].concat.apply([], combos.map((c) => opts.map((o) => c.concat([o])))); });
-    const skip = { th: [], kh: [], la: [], vn: [] };
+    const skip = byCountry(() => []);
     // Try each combination and keep the one with the best places for the least travel
     const plan = () => {
       let best = null;
@@ -413,6 +606,7 @@
           list.forEach((x) => { value += placeValue(s, cid, poolEntry(cid, x.place)); });
           travel += res[cid].c;
         });
+        travel += combo.filter((x) => x === 'fly').length * FLY_PENALTY_KM;
         const total = value - travel / KM_PER_POINT;
         if (!best || total > best.total) best = { total: total, res: res };
       });
@@ -429,7 +623,8 @@
         seq.forEach((x, k) => {
           if ((MUST_SEE[cid][x.place] || 0) >= 2) return;
           const prev = k > 0 ? seq[k - 1] : r.a, nxt = k < seq.length - 1 ? seq[k + 1] : r.b;
-          const extra = (prev ? dist(prev, x) : 0) + (nxt ? dist(x, nxt) : 0) - (prev && nxt ? dist(prev, nxt) : 0);
+          const tp = TRANSPORT[cid], e = (p, q) => effort(p, q, tp);
+          const extra = (prev ? e(prev, x) : 0) + (nxt ? e(x, nxt) : 0) - (prev && nxt ? e(prev, nxt) : 0);
           const perNight = extra / x.nights;
           if (perNight > DETOUR_PER_NIGHT && (!worst || perNight > worst.v)) worst = { place: x.place, v: perNight };
         });
@@ -454,12 +649,12 @@
       const days = list.reduce((a, x) => a + x.nights, 0);
       const rate = m.rates[rs];
       const stayCost = list.reduce((a, x) => a + x.nights * rate * (x.factor || 1), 0);
-      const hops = list.slice(1).map((x, k) => hop(list[k], x, rs, null, SPEED[cid]));
+      const hops = list.slice(1).map((x, k) => hop(list[k], x, rs, null, TRANSPORT[cid]));
       const moveCost = hops.reduce((a, h) => a + h.eur, 0);
       stay += stayCost; transport += moveCost; totalDays += days;
-      backpackTotal += list.reduce((a, x) => a + x.nights * m.rates.backpack * (x.factor || 1), 0) + list.slice(1).reduce((a, x, k) => a + hop(list[k], x, 'backpack', null, SPEED[cid]).eur, 0);
+      backpackTotal += list.reduce((a, x) => a + x.nights * m.rates.backpack * (x.factor || 1), 0) + list.slice(1).reduce((a, x, k) => a + hop(list[k], x, 'backpack', null, TRANSPORT[cid]).eur, 0);
       const perDay = days ? stayCost / days : rate;
-      if (days >= 4 && (!priciest || stayCost > priciest.cost)) priciest = { cid: cid, name: m.name, cost: stayCost, rate: perDay };
+      if (days >= 4 && (!priciest || stayCost > priciest.cost)) priciest = { cid: cid, name: inName(cid), cost: stayCost, rate: perDay };
       if (list.length > 1) list.forEach((x) => { if (!weakest || x.score < weakest.score) weakest = { cid: cid, place: x.place, score: x.score, nights: x.nights, rate: rate * (x.factor || 1) }; });
       const range = days > 0 ? 'Day ' + day + '–' + (day + days - 1) : 'No stops yet';
       day += days;
@@ -468,7 +663,7 @@
       if (border) {
         transport += border.ground;
         if (border.kind !== 'land') { flights += border.flightMid; flightLow += border.flightLow; flightHigh += border.flightHigh; }
-        backpackTotal += border.kind === 'land' ? border.groundBackpack : border.groundBackpack + (FLIGHT.backpack[0] + FLIGHT.backpack[1]) / 2;
+        backpackTotal += border.kind === 'land' ? border.groundBackpack : border.groundBackpack + border.flightBackpack;
       }
       return { cid: cid, i: i, m: m, list: list, hops: hops, days: days, rate: perDay, cost: stayCost + moveCost, stayCost: stayCost, moveCost: moveCost, range: range, border: border };
     });
@@ -495,30 +690,36 @@
     const lastStop = list[list.length - 1], firstNext = nextList[0];
     const from = lastStop ? lastStop.place : m.name;
     const to = firstNext ? firstNext.place : nm.name;
-    const r = pickCrossing(cid, next, list, nextList, 'live');
+    let r = pickCrossing(cid, next, list, nextList, 'live');
     const rs = s.routeStyle;
+    // A land border far from your stops, where flying is much quicker (island countries)
+    if (r.kind === 'land' && lastStop && firstNext && (TRANSPORT[cid].flyOver || TRANSPORT[next].flyOver)) {
+      const a1 = nearestAirport(cid, lastStop), a2 = nearestAirport(next, firstNext);
+      if (dist(lastStop, a1) + dist(a2, firstNext) + FLY_PENALTY_KM < dist(lastStop, r.c) + dist(r.c, firstNext)) r = { kind: 'fly', c: r.c };
+    }
     if (r.kind !== 'land') {
       const ap1 = nearestAirport(cid, lastStop), ap2 = nearestAirport(next, firstNext);
       // Getting to and from the airports by bus or taxi
-      const toAir = (p, ap, style, c) => (p && km(p, ap) > 15 ? hop(p, Object.assign({ place: ap.name }, ap), style, null, SPEED[c]).eur : 5 * TRANSPORT_MULT[style]);
+      const toAir = (p, ap, style, c) => (p && km(p, ap) > 15 ? hop(p, Object.assign({ place: ap.name }, ap), style, null, TRANSPORT[c]).eur : 5 * TRANSPORT_MULT[style]);
       const ground = toAir(lastStop, ap1, rs, cid) + toAir(firstNext, ap2, rs, next);
       const groundBackpack = toAir(lastStop, ap1, 'backpack', cid) + toAir(firstNext, ap2, 'backpack', next);
-      const fl = FLIGHT[rs];
+      const fl = flightPrice(rs, ap1, ap2), flb = flightPrice('backpack', ap1, ap2);
       const steps = [];
       if (lastStop && lastStop.place !== ap1.name) steps.push('Get from ' + from + ' to ' + ap1.name + ' airport');
       steps.push((steps.length ? 'fly' : 'Fly') + ' to ' + ap2.name);
       if (firstNext && firstNext.place !== ap2.name) steps.push('then on to ' + to);
       const why = r.kind === 'closed'
         ? 'All ' + m.name + '–' + nm.name + ' land crossings have been closed since June 2025, with no reopening date (checked Nov 2026). '
-        : m.name + ' and ' + nm.name + ' do not share a border. ';
-      return { kind: r.kind, title: r.kind === 'closed' ? 'Land border closed' : 'No land border', name: 'Fly ' + ap1.name + ' → ' + ap2.name, air: [ap1, ap2],
+        : (r.kind === 'fly' ? 'There is a land border at ' + r.c.names[cid] + ', but from ' + from + ' flying is much quicker. '
+          : inName(cid).replace(/^t/, 'T') + ' and ' + inName(next) + ' do not share a border. ');
+      return { kind: r.kind, title: r.kind === 'closed' ? 'Land border closed' : (r.kind === 'fly' ? 'Fly instead' : 'No land border'), name: 'Fly ' + ap1.name + ' → ' + ap2.name, air: [ap1, ap2], flightBackpack: (flb[0] + flb[1]) / 2,
         info: why + steps.join(', ') + '.', price: 'Flight ≈ €' + fl[0] + '–' + fl[1] + ' one way, cheapest when booked early',
         ground: ground, groundBackpack: groundBackpack, flightLow: fl[0], flightHigh: fl[1], flightMid: (fl[0] + fl[1]) / 2 };
     }
     const c = r.c;
-    const spd = (SPEED[cid] + SPEED[next]) / 2;
-    const trip = lastStop && firstNext ? hop(lastStop, firstNext, rs, c, spd) : { hrs: 3, eur: 8 * TRANSPORT_MULT[rs] / USD_PER_EUR, ferry: false };
-    const tripBackpack = lastStop && firstNext ? hop(lastStop, firstNext, 'backpack', c, spd) : { eur: 8 / USD_PER_EUR };
+    const tp = mixTransport(cid, next);
+    const trip = lastStop && firstNext ? hop(lastStop, firstNext, rs, c, tp) : { hrs: 3, eur: 8 * TRANSPORT_MULT[rs] / USD_PER_EUR, ferry: false };
+    const tripBackpack = lastStop && firstNext ? hop(lastStop, firstNext, 'backpack', c, tp) : { eur: 8 / USD_PER_EUR };
     const out = { kind: 'land', title: 'Border crossing', name: c.names[cid] + ' → ' + c.names[next], pt: { lat: c.lat, lng: c.lng },
       info: c.note + '. ' + from + ' → border → ' + to + '.',
       price: '≈ ' + trip.hrs + ' hrs' + (trip.ferry ? ' incl. ferry' : '') + ' · ≈ ' + eur(trip.eur) + ' by bus' + (rs === 'backpack' ? '' : ' or transfer') + ', visa not included',
@@ -528,8 +729,8 @@
     list.slice(0, -1).forEach((x) => { const dd = km(x, c); if (!closer || dd < closer.d) closer = { x: x, d: dd }; });
     const lastGain = lastStop && closer ? km(lastStop, c) - closer.d : 0;
     if (closer && lastGain > 250) {
-      out.tip = { text: 'You leave ' + m.name + ' from ' + from + ', ≈ ' + Math.round(km(lastStop, c) * 1.35) + ' km from this border. Ending in ' + closer.x.place + ' saves ≈ ' + Math.round(lastGain * 1.35) + ' km.',
-        label: 'End ' + m.name + ' in ' + closer.x.place, action: 'tip-end', cid: cid, place: closer.x.place };
+      out.tip = { text: 'You leave ' + inName(cid) + ' from ' + from + ', ≈ ' + Math.round(km(lastStop, c) * 1.35) + ' km from this border. Ending in ' + closer.x.place + ' saves ≈ ' + Math.round(lastGain * 1.35) + ' km.',
+        label: 'End ' + inName(cid) + ' in ' + closer.x.place, action: 'tip-end', cid: cid, place: closer.x.place };
       return out;
     }
     // Is there a more logical first stop just across the border?
@@ -540,7 +741,7 @@
       if (nearest.p[0] !== firstNext.place && gain > 250) {
         const inRoute = nextList.some((x) => x.place === nearest.p[0]);
         out.tip = { text: nearest.p[0] + ' is only ≈ ' + Math.round(nearest.d * 1.35) + ' km past the border, ' + Math.round(gain * 1.35) + ' km less than going straight to ' + firstNext.place + '.',
-          label: inRoute ? 'Move ' + nearest.p[0] + ' to the start' : 'Start ' + nm.name + ' in ' + nearest.p[0], action: 'tip-start', cid: next, place: nearest.p[0] };
+          label: inRoute ? 'Move ' + nearest.p[0] + ' to the start' : 'Start ' + inName(next) + ' in ' + nearest.p[0], action: 'tip-start', cid: next, place: nearest.p[0] };
       }
     }
     return out;
@@ -564,7 +765,7 @@
     const head = parts[0] || '', body = parts[1] || '';
     const style = { b: 'backpack', m: 'mid', l: 'luxury' }[head[0]] || 'backpack';
     const order = [];
-    const stops = { th: [], kh: [], la: [], vn: [] };
+    const stops = byCountry(() => []);
     body.split('_').forEach((seg) => {
       const cid = seg.slice(0, 2);
       const meta = META[cid];
@@ -577,7 +778,7 @@
       });
     });
     if (!order.length) return null;
-    const days = { th: 0, kh: 0, la: 0, vn: 0 };
+    const days = byCountry(0);
     order.forEach((cid) => { days[cid] = stops[cid].reduce((a, x) => a + x.nights, 0); });
     return {
       order: order, stops: stops, days: days, style: style, routeStyle: style,
@@ -588,7 +789,7 @@
   }
 
   function shareText(s, d) {
-    const names = s.order.map((c) => META[c].name);
+    const names = s.order.map((c) => inName(c));
     const namesText = names.length > 1 ? names.slice(0, -1).join(', ') + ' & ' + names[names.length - 1] : (names[0] || '');
     const lines = ['My backpacking route: ' + d.totalDays + ' days through ' + namesText + ' (≈ ' + eur(d.total) + ', ' + STYLE_LABEL[s.routeStyle] + ')', ''];
     s.order.forEach((cid) => {
@@ -650,12 +851,12 @@
   function defaultState() {
     return {
       screen: 'plan',
-      days: { th: 0, kh: 0, la: 0, vn: 0 },
+      days: byCountry(0), picked: [], countryAdd: false, countryQuery: '',
       style: 'backpack', pace: 'active',
       vibes: { nature: true, city: false, party: true },
       maxBudget: '',
       loadStep: 0,
-      routeStyle: 'backpack', order: [], stops: { th: [], kh: [], la: [], vn: [] },
+      routeStyle: 'backpack', order: [], stops: byCountry(() => []),
       editing: false, adding: null, query: '',
       sheet: null, copied: false,
       feedback: null, fbText: '', fbDone: null,
@@ -673,7 +874,7 @@
     if (state.fromLink) return; // opening someone else's link never overwrites your own route
     try {
       const keep = {
-        days: state.days, style: state.style, pace: state.pace, vibes: state.vibes, maxBudget: state.maxBudget,
+        days: state.days, picked: state.picked, style: state.style, pace: state.pace, vibes: state.vibes, maxBudget: state.maxBudget,
         routeStyle: state.routeStyle, order: state.order,
         stops: Object.keys(state.stops).reduce((o, cid) => { o[cid] = state.stops[cid].map((x) => [x.place, x.nights, x.score]); return o; }, {}),
         hasRoute: state.order.length > 0
@@ -695,8 +896,10 @@
       if (!raw) return;
       const k = JSON.parse(raw);
       ['days', 'style', 'pace', 'vibes', 'maxBudget', 'routeStyle'].forEach((key) => { if (k[key] != null) state[key] = k[key]; });
+      state.days = Object.assign(byCountry(0), state.days);
+      if (Array.isArray(k.picked)) state.picked = k.picked.filter((c, i) => META[c] && k.picked.indexOf(c) === i);
       if (k.hasRoute && Array.isArray(k.order)) {
-        const stops = { th: [], kh: [], la: [], vn: [] };
+        const stops = byCountry(() => []);
         k.order.forEach((cid) => {
           if (!META[cid]) return;
           (k.stops[cid] || []).forEach((t) => { const p = poolEntry(cid, t[0]); if (p) stops[cid].push(toStop(p, t[1], t[2])); });
@@ -727,8 +930,88 @@
 
   function clearTimers() { timers.forEach((t) => clearTimeout(t)); timers = []; }
 
+  // The countries on the plan screen. Saves from before the "Add country" button, and shared links,
+  // only have days: every country with days is on the list. A country that is not on the list has no days.
+  function syncPicked() {
+    const picked = (state.picked || []).filter((c) => META[c]);
+    COUNTRY_ORDER.forEach((c) => { if (state.days[c] > 0 && picked.indexOf(c) < 0) picked.push(c); });
+    const days = Object.assign({}, state.days);
+    CIDS.forEach((c) => { if (picked.indexOf(c) < 0) days[c] = 0; });
+    state.picked = picked;
+    state.days = days;
+  }
+
+  // Finding a country by what you type: English and Dutch names, common typos and the best-known islands
+  const COUNTRY_ALIASES = {
+    th: ['Thailand', 'Thai', 'Thailande', 'Siam', 'Phuket', 'Bangkok'],
+    la: ['Laos', 'Lao'],
+    kh: ['Cambodia', 'Cambodja', 'Kambodja', 'Cambodge', 'Kampuchea', 'Angkor'],
+    vn: ['Vietnam', 'Viet Nam', 'Hanoi'],
+    my: ['Malaysia', 'Maleisie', 'Malaisie', 'Borneo', 'Kuala Lumpur'],
+    sg: ['Singapore', 'Singapur', 'Singapoer', 'Singapour'],
+    id: ['Indonesia', 'Indonesie', 'Bali', 'Java', 'Lombok', 'Gili'],
+    ph: ['Philippines', 'Filipijnen', 'Phillipines', 'Philipines', 'Phillippines', 'Filipinas', 'Pilipinas', 'Palawan'],
+    jp: ['Japan', 'Japon', 'Nippon', 'Nihon', 'Tokyo']
+  };
+  function normName(t) {
+    return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
+  }
+  function editDistance(a, b) {
+    let prev = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      const cur = [i];
+      for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      prev = cur;
+    }
+    return prev[b.length];
+  }
+  // Best first: the name starts with what you typed, then any name that does, then a name that contains it, then a typo
+  function matchCountries(query) {
+    const q = normName(query);
+    if (!q) return [];
+    return COUNTRY_ORDER.map((cid) => {
+      let best = 9, via = null;
+      COUNTRY_ALIASES[cid].forEach((alias, i) => {
+        const a = normName(alias);
+        let r = 9;
+        if (a.indexOf(q) === 0) r = i === 0 ? 0 : 1;
+        else if (q.length >= 3 && a.indexOf(q) > 0) r = 2;
+        else if (q.length >= 4 && editDistance(q, a.slice(0, q.length)) <= (q.length >= 7 ? 2 : 1)) r = 3;
+        if (r < best) { best = r; via = i === 0 ? null : alias; }
+      });
+      return { cid: cid, rank: best, via: via };
+    }).filter((x) => x.rank < 9).sort((a, b) => a.rank - b.rank || COUNTRY_ORDER.indexOf(a.cid) - COUNTRY_ORDER.indexOf(b.cid));
+  }
+
+  function addCountry(cid) {
+    if (!META[cid]) return;
+    if (state.picked.indexOf(cid) >= 0) { const inp = document.getElementById('days-' + cid); if (inp) inp.focus(); return; }
+    const days = Object.assign({}, state.days);
+    days[cid] = 7;
+    update({ picked: state.picked.concat([cid]), days: days, countryAdd: false, countryQuery: '' });
+    track('country-added');
+    const inp = document.getElementById('days-' + cid);
+    if (inp) { inp.focus({ preventScroll: true }); try { inp.select(); } catch (e) { /* fine */ } inp.scrollIntoView({ block: 'nearest' }); }
+  }
+
+  function removeCountry(cid) {
+    const days = Object.assign({}, state.days);
+    days[cid] = 0;
+    const i = state.picked.indexOf(cid);
+    const picked = state.picked.filter((c) => c !== cid);
+    update({ picked: picked, days: days, countryQuery: '' });
+    // Focus the next country's remove button, else the one before, else the add button or field
+    const next = picked[i] || picked[i - 1];
+    const target = next ? document.querySelector('[data-action="country-remove"][data-cid="' + next + '"]') : null;
+    const fallback = document.querySelector('[data-action="country-open"]') || document.getElementById('br-country');
+    const el = target || fallback;
+    if (el) el.focus({ preventScroll: true });
+    const live = document.getElementById('country-status');
+    if (live) live.textContent = META[cid].name + ' removed';
+  }
+
   function generate() {
-    const planDays = COUNTRY_ORDER.reduce((a, k) => a + state.days[k], 0);
+    const planDays = CIDS.reduce((a, k) => a + (state.days[k] || 0), 0);
     if (!planDays) return;
     const r = buildRoute(state);
     clearTimers();
@@ -751,18 +1034,19 @@
 
   function renderPlan() {
     const s = state;
-    const countries = COUNTRY_ORDER.map((id) => {
+    const countries = s.picked.map((id) => {
       const m = META[id];
       const on = s.days[id] > 0;
       return '<div class="country-row">' +
-        '<div class="badge' + (on ? '' : ' off') + '" id="badge-' + id + '"' + (on ? ' style="background:' + m.color + ';color:' + m.ink + '"' : '') + '>' + m.code + '</div>' +
-        '<div class="country-text"><span class="country-name">' + m.name + '</span><span class="hint">' + esc(m.sub) + '</span></div>' +
+        '<div class="badge' + (on ? '' : ' off') + '" id="badge-' + id + '"' + (on ? ' style="background:' + m.color + ';color:' + m.ink + '"' : '') + ' aria-hidden="true">' + m.code + '</div>' +
+        '<div class="country-text"><span class="country-name">' + m.name + '</span>' +
+          '<button class="country-remove" data-action="country-remove" data-cid="' + id + '" aria-label="Remove ' + m.name + '">' + ICON.xSmall + 'Remove</button></div>' +
         '<div class="stepper">' +
           '<button class="step" data-action="days" data-cid="' + id + '" data-d="-1" aria-label="One day less in ' + m.name + '">−</button>' +
           '<input class="step-input" id="days-' + id + '" data-input="days" data-cid="' + id + '" type="number" inputmode="numeric" pattern="[0-9]*" min="0" max="90" value="' + s.days[id] + '" aria-label="Days in ' + m.name + '">' +
           '<button class="step plus" data-action="days" data-cid="' + id + '" data-d="1" aria-label="One day more in ' + m.name + '">+</button>' +
         '</div></div>';
-    }).join('');
+    }).join('') + (s.picked.length ? '<span class="hint">Tap a number to type it, or use − and +.</span>' : '') + renderCountryAdd();
     const styles = [['backpack', 'Backpack', 'hostels, street food'], ['mid', 'Mid-range', 'private rooms'], ['luxury', 'Luxury', 'hotels, transfers']]
       .map((b) => '<button class="pill" data-action="style" data-id="' + b[0] + '" aria-pressed="' + pressed(s.style === b[0]) + '"><span class="pill-label">' + b[1] + '</span><span class="pill-sub">' + b[2] + '</span></button>').join('');
     const paces = [['relaxed', 'Relaxed', 'longer at each stop'], ['active', 'Active', 'see more places']]
@@ -772,9 +1056,9 @@
     return '<div class="screen">' +
       '<header class="topbar"><div class="brand"><div class="brand-mark">' + ICON.route + '</div><span class="brand-name">Backpacking Route</span></div>' +
         '<button class="icon-btn" data-action="info" aria-label="About this app">' + ICON.info + '</button></header>' +
-      '<section class="hero"><span class="eyebrow">Southeast Asia overland</span><h1>Plan your backpacking route in one minute</h1>' +
-        '<p>Pick your countries and days. We work out the route, the border crossings and your daily budget.</p></section>' +
-      '<section class="block"><h2>1. Countries &amp; days</h2>' + countries + '<span class="hint">Tap a number to type it, or use − and +. Leave a country at 0 to skip it.</span></section>' +
+      '<section class="hero"><span class="eyebrow">Southeast Asia &amp; Japan</span><h1>Plan your backpacking route in one minute</h1>' +
+        '<p>Add your countries and days. We work out the route, the border crossings and your daily budget.</p></section>' +
+      '<section class="block"><h2>1. Countries &amp; days</h2>' + countries + '<span class="sr-only" id="country-status" aria-live="polite"></span></section>' +
       '<section class="block"><h2>2. Travel style</h2><div class="pills three">' + styles + '</div></section>' +
       '<section class="block"><h2>3. Pace</h2><div class="pills two">' + paces + '</div></section>' +
       '<section class="block"><div class="block-head"><h2>4. What are you into?</h2><span class="hint">pick any</span></div><div class="pills three">' + vibes + '</div></section>' +
@@ -789,12 +1073,55 @@
     '</div>';
   }
 
+  // "+ Add country": a button, or (when it is open, or when there are no countries yet) a field to type a country in
+  function renderCountryAdd() {
+    const s = state;
+    const left = COUNTRY_ORDER.filter((c) => s.picked.indexOf(c) < 0);
+    if (!left.length) return '<span class="hint">That is every country we cover for now.</span>';
+    const open = s.countryAdd || !s.picked.length;
+    if (!open) return '<button class="add-btn add-country" data-action="country-open" aria-expanded="false">+ Add country</button>';
+    return '<div class="country-add">' +
+      '<label class="field-label" for="br-country">' + (s.picked.length ? 'Add a country' : 'Where do you want to go?') + '</label>' +
+      '<div class="search-box">' + ICON.search + '<input id="br-country" data-input="country" type="text" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Type a country, e.g. Japan" value="' + esc(s.countryQuery) + '" aria-describedby="country-results-hint" aria-controls="country-results"></div>' +
+      '<div id="country-results" class="country-results">' + renderCountryResults() + '</div>' +
+      (s.picked.length ? '<button class="link-btn country-cancel" data-action="country-close">Cancel</button>' : '') +
+    '</div>';
+  }
+
+  function countryChip(cid) {
+    const m = META[cid];
+    return '<button class="country-chip" data-action="country-add" data-cid="' + cid + '"><span class="mini-badge" style="background:' + m.color + ';color:' + m.ink + '" aria-hidden="true">' + m.code + '</span>' + m.name + '</button>';
+  }
+
+  function renderCountryResults() {
+    const s = state;
+    const left = COUNTRY_ORDER.filter((c) => s.picked.indexOf(c) < 0);
+    const q = s.countryQuery.trim();
+    if (!q) return '<span class="hint" id="country-results-hint">Type a name, or tap one:</span><div class="country-chips">' + left.map(countryChip).join('') + '</div>';
+    const found = matchCountries(q);
+    if (!found.length) {
+      return '<span class="hint" id="country-results-hint">No country matches “' + esc(q) + '”. For now we plan these:</span><div class="country-chips">' + left.map(countryChip).join('') + '</div>';
+    }
+    const nq = normName(q);
+    return '<span class="sr-only" id="country-results-hint">' + found.length + (found.length === 1 ? ' country matches' : ' countries match') + '. Press Enter to add the first one.</span>' +
+      found.map((x) => {
+        const m = META[x.cid];
+        const taken = s.picked.indexOf(x.cid) >= 0;
+        const at = normName(m.name).indexOf(nq) === 0 && !x.via ? Math.min(q.length, m.name.length) : 0;
+        const name = at ? '<b>' + esc(m.name.slice(0, at)) + '</b>' + esc(m.name.slice(at)) : esc(m.name);
+        return '<button class="match country-match" data-action="country-add" data-cid="' + x.cid + '"' + (taken ? ' disabled' : '') + '>' +
+          '<span class="mini-badge" style="background:' + m.color + ';color:' + m.ink + '" aria-hidden="true">' + m.code + '</span>' +
+          '<span class="match-name">' + name + '<span class="match-sub">' + esc(x.via && normName(x.via) !== normName(m.name) ? x.via + ' · ' + m.sub : m.sub) + '</span></span>' +
+          (taken ? '<span class="tag">in your trip</span>' : '') + '</button>';
+      }).join('');
+  }
+
   function renderPlanCta() {
     const s = state;
-    const planDays = COUNTRY_ORDER.reduce((a, k) => a + s.days[k], 0);
-    const count = COUNTRY_ORDER.filter((k) => s.days[k] > 0).length;
+    const planDays = CIDS.reduce((a, k) => a + (s.days[k] || 0), 0);
+    const count = CIDS.filter((k) => s.days[k] > 0).length;
     const budget = Number(s.maxBudget) || 0;
-    const sub = planDays ? count + (count === 1 ? ' country · ' : ' countries · ') + STYLE_LABEL[s.style] + ' · ' + (budget > 0 ? eur(budget) : 'no budget set') : 'Add days to at least one country';
+    const sub = planDays ? count + (count === 1 ? ' country · ' : ' countries · ') + STYLE_LABEL[s.style] + ' · ' + (budget > 0 ? eur(budget) : 'no budget set') : (s.picked.length ? 'Add days to at least one country' : 'Add a country to start');
     return '<div style="min-width:0"><div class="cta-days">' + planDays + (planDays === 1 ? ' day' : ' days') + '</div>' +
       '<div class="cta-sub">' + sub + '</div></div>' +
       '<button class="btn-yellow" data-action="generate"' + (planDays ? '' : ' disabled') + '>Make my route ' + ICON.arrowR + '</button>';
@@ -827,7 +1154,7 @@
       if (at < 0) { const w = lower.indexOf(' ' + q); if (w >= 0) at = w + 1; }
       return { p: p, pi: pi, at: at };
     }).filter((x) => x.at >= 0).sort((a, b) => (a.at === 0 ? 0 : 1) - (b.at === 0 ? 0 : 1) || b.p[2] - a.p[2]).slice(0, 6);
-    if (!matches.length) return '<span class="hint">No match. For now we cover the ' + m.pool.length + ' most popular places in ' + m.name + '.</span>';
+    if (!matches.length) return '<span class="hint">No match. For now we cover the ' + m.pool.length + ' most popular places in ' + inName(cid) + '.</span>';
     return matches.map((x) => {
       const taken = inRoute.indexOf(x.p[0]) >= 0;
       const name = esc(x.p[0].slice(0, x.at)) + '<b>' + esc(x.p[0].slice(x.at, x.at + q.length)) + '</b>' + esc(x.p[0].slice(x.at + q.length));
@@ -845,7 +1172,7 @@
       const shown = x.tags.filter((t) => s.vibes[t])[0] || x.tags[0];
       if (!s.editing) {
         const h = k > 0 ? leg.hops[k - 1] : null;
-        return (h ? '<div class="hop">' + (h.ferry ? 'Ferry + bus' : 'Bus') + ' ≈ ' + h.hrs + (h.hrs === 1 ? ' hr' : ' hrs') + ' · ' + eur(h.eur) + '</div>' : '') +
+        return (h ? '<div class="hop">' + hopText(h, leg.cid) + '</div>' : '') +
           '<div class="stop"><div class="dot" style="background:' + m.dot + '"></div><span class="stop-name">' + esc(x.place) + '</span>' +
           '<span class="tag">' + TAG_LABEL[shown] + '</span><span class="nights">' + x.nights + 'n</span></div>';
       }
@@ -862,9 +1189,9 @@
     let add = '';
     if (s.editing) {
       const open = s.adding === leg.cid;
-      add = '<button class="add-btn" data-action="add-toggle" data-cid="' + leg.cid + '" aria-expanded="' + pressed(open) + '">' + (open ? 'Close' : '+ Add a place in ' + m.name) + '</button>';
+      add = '<button class="add-btn" data-action="add-toggle" data-cid="' + leg.cid + '" aria-expanded="' + pressed(open) + '">' + (open ? 'Close' : '+ Add a place in ' + inName(leg.cid)) + '</button>';
       if (open) {
-        add += '<div class="search"><label class="hint" style="font-weight:600" for="br-search-' + leg.cid + '">Search the top ' + m.pool.length + ' places in ' + m.name + '</label>' +
+        add += '<div class="search"><label class="hint" style="font-weight:600" for="br-search-' + leg.cid + '">Search the top ' + m.pool.length + ' places in ' + inName(leg.cid) + '</label>' +
           '<div class="search-box">' + ICON.search + '<input id="br-search-' + leg.cid + '" data-input="search" data-cid="' + leg.cid + '" type="text" autocomplete="off" enterkeyhint="done" placeholder="Start typing, e.g. ko" value="' + esc(s.query) + '"></div>' +
           '<div id="results-' + leg.cid + '" style="display:flex;flex-direction:column;gap:8px">' + renderSearchResults(leg.cid) + '</div></div>';
       }
@@ -993,7 +1320,7 @@
   // World units: 100 per degree of longitude, Mercator for latitude. On screen: world × k + t.
   const wx = (lng) => lng * 100;
   const wy = (lat) => -Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 18000 / Math.PI;
-  const LAND_TINT = { th: '#CFE5E1', la: '#D5E8D4', kh: '#F5D5E1', vn: '#FBEBC0' };
+  const LAND_TINT = { th: '#CFE5E1', la: '#D5E8D4', kh: '#F5D5E1', vn: '#FBEBC0', my: '#D6E2FB', sg: '#FBD5DD', id: '#FCE1CC', ph: '#E6DCFA', jp: '#DCDDF5' };
   let landSvg = null;
   function landPaths() {
     if (landSvg !== null) return landSvg;
@@ -1024,7 +1351,7 @@
       leg.list.forEach((x, k) => {
         stops.push({ x: x, cid: leg.cid, leg: leg, k: k, d0: day, d1: day + x.nights - 1 });
         day += x.nights;
-        if (k > 0) lines.push({ a: leg.list[k - 1], b: x, kind: leg.hops[k - 1].ferry ? 'ferry' : 'bus' });
+        if (k > 0) { const h = leg.hops[k - 1]; lines.push({ a: leg.list[k - 1], b: x, kind: h.fly ? 'fly' : (h.ferry ? 'ferry' : 'bus') }); }
       });
       const b = leg.border, nxt = d.legs[li + 1];
       if (!b || !nxt || !leg.list.length || !nxt.list.length) return;
@@ -1159,7 +1486,7 @@
     let downAt = null, travel = 0;
     const rel = (e) => { const r = svg.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
     const zoomAt = (p, factor) => {
-      const k = Math.max(0.12, Math.min(14, mapView.k * factor)), g = k / mapView.k;
+      const k = Math.max(0.05, Math.min(14, mapView.k * factor)), g = k / mapView.k;
       mapView = { k: k, tx: p.x - (p.x - mapView.tx) * g, ty: p.y - (p.y - mapView.ty) * g };
     };
     svg.addEventListener('pointerdown', (e) => {
@@ -1227,7 +1554,7 @@
       let next;
       if (t.k < leg.list.length - 1) {
         const h = leg.hops[t.k];
-        next = (h.ferry ? ICON.boat : ICON.bus) + '<span><strong>Next: ' + esc(leg.list[t.k + 1].place) + '</strong> · ' + (h.ferry ? 'Ferry + bus' : 'Bus') + ' ≈ ' + h.hrs + (h.hrs === 1 ? ' hr' : ' hrs') + ' · ' + eur(h.eur) + '</span>';
+        next = (h.fly ? ICON.planeDark : (h.ferry ? ICON.boat : ICON.bus)) + '<span><strong>Next: ' + esc(leg.list[t.k + 1].place) + '</strong> · ' + hopText(h, t.cid) + '</span>';
       } else if (leg.border) {
         const b = leg.border;
         next = b.kind === 'land'
@@ -1302,6 +1629,10 @@
 
     switch (a) {
       case 'days': { const n = Object.assign({}, s.days); n[cid] = Math.max(0, Math.min(90, n[cid] + parseInt(el.dataset.d, 10))); update({ days: n }); break; }
+      case 'country-open': update({ countryAdd: true, countryQuery: '' }); { const inp = document.getElementById('br-country'); if (inp) inp.focus(); } break;
+      case 'country-close': update({ countryAdd: false, countryQuery: '' }); { const b = $('[data-action="country-open"]'); if (b) b.focus(); } break;
+      case 'country-add': addCountry(cid); break;
+      case 'country-remove': removeCountry(cid); break;
       case 'style': update({ style: el.dataset.id }); break;
       case 'pace': update({ pace: el.dataset.id }); break;
       case 'vibe': { const n = Object.assign({}, s.vibes); n[el.dataset.id] = !n[el.dataset.id]; update({ vibes: n }); break; }
@@ -1421,7 +1752,8 @@
       for (let i = 0; i <= l.length; i++) {
         const prev = i === 0 ? ends.start : l[i - 1];
         const nxt = i === l.length ? ends.end : l[i];
-        const add = (prev ? dist(prev, item) : 0) + (nxt ? dist(item, nxt) : 0) - (prev && nxt ? dist(prev, nxt) : 0);
+        const tp = TRANSPORT[cid], e = (p, q) => effort(p, q, tp);
+        const add = (prev ? e(prev, item) : 0) + (nxt ? e(item, nxt) : 0) - (prev && nxt ? e(prev, nxt) : 0);
         if (add < bestAdd) { bestAdd = add; at = i; }
       }
       l.splice(at, 0, item);
@@ -1470,6 +1802,10 @@
         badge.style.color = on ? META[cid].ink : '';
       }
       const cta = $('#plan-cta'); if (cta) cta.innerHTML = renderPlanCta();
+    } else if (kind === 'country') {
+      update({ countryQuery: el.value }, 'quiet');
+      const box = document.getElementById('country-results');
+      if (box) box.innerHTML = renderCountryResults();
     } else if (kind === 'budget') {
       update({ maxBudget: el.value }, 'quiet');
       const cta = $('#plan-cta'); if (cta) cta.innerHTML = renderPlanCta();
@@ -1498,6 +1834,16 @@
       if (state.adding) { const cid = state.adding; update({ adding: null, query: '' }); const b = document.querySelector('[data-action="add-toggle"][data-cid="' + cid + '"]'); if (b) b.focus(); return; }
     }
     const el = e.target;
+    if (el.dataset && el.dataset.input === 'country') {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        const first = document.querySelector('#country-results [data-action="country-add"]:not([disabled])');
+        if (first && state.countryQuery.trim() && matchCountries(state.countryQuery).length) addCountry(first.dataset.cid);
+        return;
+      }
+      if (e.key === 'Escape' && state.picked.length) { e.preventDefault(); update({ countryAdd: false, countryQuery: '' }); const b = $('[data-action="country-open"]'); if (b) b.focus(); return; }
+      if (e.key === 'ArrowDown') { const first = document.querySelector('#country-results [data-action="country-add"]:not([disabled])'); if (first) { e.preventDefault(); first.focus(); } return; }
+    }
     if (e.key === 'Enter' && el.dataset && el.dataset.input === 'search') {
       e.preventDefault();
       const first = document.querySelector('#results-' + el.dataset.cid + ' .match:not([disabled])');
@@ -1510,6 +1856,7 @@
   // ---------------------------------------------------------------------------
 
   restore();
+  syncPicked();
   render();
   document.addEventListener('click', onClick);
   document.addEventListener('input', onInput);
@@ -1526,7 +1873,7 @@
     if (btn && now - lastTap < 350 && !btn.disabled) { e.preventDefault(); btn.click(); }
     lastTap = now;
   }, { passive: false });
-  window.addEventListener('hashchange', () => { if (/[#&]r=/.test(location.hash)) { state = defaultState(); restore(); render(); window.scrollTo(0, 0); } });
+  window.addEventListener('hashchange', () => { if (/[#&]r=/.test(location.hash)) { state = defaultState(); restore(); syncPicked(); render(); window.scrollTo(0, 0); } });
   initStats();
   if ('serviceWorker' in navigator && location.protocol === 'https:') {
     window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => { /* offline support is a bonus */ }); });

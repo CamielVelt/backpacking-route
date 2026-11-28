@@ -1,7 +1,7 @@
 {
   "name": "Backpacking Route",
   "short_name": "Backpacking",
-  "description": "Plan an overland backpacking route through Thailand, Laos, Cambodia and Vietnam, with border crossings and a daily budget.",
+  "description": "Plan a backpacking route through Southeast Asia and Japan, with border crossings, flights and a daily budget.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
