@@ -1,6 +1,6 @@
 // Service worker: keeps the app working offline.
 // Raise CACHE_VERSION every time you change a file, so phones fetch the new version.
-const CACHE_VERSION = 'br-v11';
+const CACHE_VERSION = 'br-v12';
 const APP_FILES = [
   './',
   './index.html',
