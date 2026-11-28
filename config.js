@@ -7,5 +7,5 @@ window.BR_CONFIG = {
 
   // Visitor stats: your GoatCounter code, e.g. 'backpackingroute' for backpackingroute.goatcounter.com.
   // GoatCounter uses no cookies. Leave empty to switch stats off.
-  GOATCOUNTER_CODE: ''
+  GOATCOUNTER_CODE: 'backpackingroute'
 };
