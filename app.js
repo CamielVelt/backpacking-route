@@ -953,6 +953,8 @@
     ph: ['Philippines', 'Filipijnen', 'Phillipines', 'Philipines', 'Phillippines', 'Filipinas', 'Pilipinas', 'Palawan'],
     jp: ['Japan', 'Japon', 'Nippon', 'Nihon', 'Tokyo']
   };
+  // Days a country starts with when you add it (Singapore is a short stop)
+  const START_DAYS = { sg: 2 };
   function normName(t) {
     return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[^a-z]/g, '');
   }
@@ -987,7 +989,7 @@
     if (!META[cid]) return;
     if (state.picked.indexOf(cid) >= 0) { const inp = document.getElementById('days-' + cid); if (inp) inp.focus(); return; }
     const days = Object.assign({}, state.days);
-    days[cid] = 7;
+    days[cid] = START_DAYS[cid] || 7;
     update({ picked: state.picked.concat([cid]), days: days, countryAdd: false, countryQuery: '' });
     track('country-added');
     const inp = document.getElementById('days-' + cid);
